@@ -1,0 +1,24 @@
+node_modules/
+dist/
+.toolchain/
+src-tauri/target/
+/Spending.app/
+.DS_Store
+*.db
+*.db-*
+*.sqlite*
+.env*
+!.env.example
+
+# Local data and generated output
+.local*/
+*.local.json
+*.log
+*.png.tmp
+*.dmg
+*.app/
+screenshots/
+src-tauri/gen/
+coverage/
+.vite/
+.vite-temp/
