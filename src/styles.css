@@ -2090,3 +2090,13 @@ svg {
 .linked-register {padding:18px;border-bottom:1px solid var(--line);}
 .linked-register h3 {font-size:13px;margin:0 0 8px;}
 .linked-register > p {font-size:11px;color:var(--muted);line-height:1.5;}
+
+.export-fields {border:0;padding:0;margin:0;min-width:0}
+.export-presets {display:flex;gap:6px;flex-wrap:wrap}
+.export-range {display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.export-month {display:flex;gap:6px}
+.export-month select {min-width:0;flex:1}
+.export-account-heading {display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px}
+.export-accounts {max-height:130px;overflow:auto;margin-bottom:18px}
+.export-fields .checkbox-label {display:flex;align-items:center;gap:8px;margin:10px 0}
+.export-fields input[type=checkbox] {accent-color:var(--green)}

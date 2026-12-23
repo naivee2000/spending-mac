@@ -57,6 +57,34 @@ fn changed(app: &tauri::AppHandle) {
     let _ = app.emit("ledger-changed", ());
 }
 #[tauri::command]
+fn get_export_snapshot(state: tauri::State<'_, Arc<AppState>>) -> Result<Snapshot, String> {
+    let mut data = state.data()?;
+    let accounts = data.accounts.clone();
+    for a in &mut data.accounts { a.selected = true; }
+    let mut snapshot = accounting::snapshot(data, false);
+    snapshot.accounts = accounts;
+    Ok(snapshot)
+}
+#[tauri::command]
+async fn save_csv_export(app: tauri::AppHandle, filename: String, contents: String) -> Result<Option<String>, String> {
+    let (tx, rx) = tokio::sync::oneshot::channel();
+    app.run_on_main_thread(move || {
+        let result = (|| {
+            use objc2_app_kit::{NSSavePanel, NSModalResponseOK};
+            use objc2_foundation::NSString;
+            let mtm = objc2::MainThreadMarker::new().ok_or("Cannot open Save dialog.")?;
+            let panel = NSSavePanel::savePanel(mtm);
+            panel.setNameFieldStringValue(&NSString::from_str(&filename));
+            if panel.runModal() != NSModalResponseOK { return Ok(None); }
+            let path = panel.URL().and_then(|u| u.to_file_path()).ok_or("Choose a local file destination.")?;
+            std::fs::write(&path, contents.as_bytes()).map_err(|_| "Could not write CSV. Choose a writable destination.".to_string())?;
+            Ok(Some(path.to_string_lossy().into_owned()))
+        })();
+        let _ = tx.send(result);
+    }).map_err(|e|e.to_string())?;
+    rx.await.map_err(|_|"Save dialog closed unexpectedly.".to_string())?
+}
+#[tauri::command]
 fn open_resource(resource: String) -> Result<(), String> {
     let url=match resource.as_str(){"keys"=>"https://dashboard.plaid.com/developers/keys","signup"=>"https://dashboard.plaid.com/signup","trial"=>"https://support.plaid.com/hc/en-us/articles/39994173227159-What-is-the-Plaid-Trial-plan","simplefin"=>"https://beta-bridge.simplefin.org/","pricing"=>"https://plaid.com/pricing/",_=>return Err("Unknown help resource.".into())};
     open::that_detached(url).map_err(|_| "Could not open your browser.".into())
@@ -1061,6 +1089,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             open_resource,
             get_snapshot,
+            get_export_snapshot,
+            save_csv_export,
             retry_unlock,
             save_credentials,
             set_correction,

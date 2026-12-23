@@ -47,6 +47,12 @@ Posted purchases and fees count as spending. Merchant refunds reduce spending. C
 
 Daily refresh targets 9 a.m. America/Chicago, including daylight saving changes, with catch-up after launch, wake, and connection recovery. Keep the Mac awake and the app running. Closing a window keeps the menu-bar process running. Quit stops updates. Provider updates can lag. Refresh requests may depend on your Plaid plan, and the app falls back to available provider updates when on-demand refresh is unsupported.
 
+## CSV export
+
+Use the download icon beside Refresh in the footer. Choose a month range and any accounts. Year to date and all enabled accounts are the defaults. Exports include rent, parking, income, transfers, repayments, deposits and pending transactions, independent of dashboard filters. Notes and original statement descriptions are optional.
+
+Amount spent is the net personal cost. Bank debits are negative and credits positive. Pending amounts count as zero spent or received. Generated deposit settlements have no bank amount. The Mac Save dialog lets you choose the CSV destination. CSV files contain your financial data in plaintext, so choose an appropriate location.
+
 ## Privacy and existing installations
 
 The app stores its encrypted database in `~/Library/Application Support/local.spending.dashboard/`. Plaid credentials, bank access tokens, and the database key are stored in macOS Keychain. Bank data flows between this Mac, Plaid, and the authorized institution. There is no app-operated cloud service.

@@ -1,3 +1,4 @@
+import { ExportDialog } from "./ExportDialog";
 import {
   freshLedger,
   matchesLedger,
@@ -8,6 +9,7 @@ import { SharedCost, LinkedCreditsLedger } from "./SharedCost";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import {
+  Download,
   ArrowDownLeft,
   ArrowUpRight,
   ArrowLeft,
@@ -257,6 +259,11 @@ export default function App() {
   useEffect(() => {
     if (data) setSpendingView(v => ({ ...v, homeParkingDescription: data.preferences.home_parking_description ?? "" }));
   }, [data?.preferences.home_parking_description]);
+  const [exportData, setExportData] = useState<Snapshot | null>(null);
+  const [exportError, setExportError] = useState("");
+  async function openExport() {
+    try { setExportData(data?.demo ? data : await command<Snapshot>("get_export_snapshot")); setExportError(""); } catch(e) { setExportError(String(e)); }
+  }
   const [detail, setDetail] = useState<Entry | null>(null),
     [depositDetail, setDepositDetail] = useState<DepositView | null>(null);
   const [flow, setFlow] = useState<"spending" | "income">("spending"),
@@ -1517,6 +1524,7 @@ export default function App() {
           </span>
         )}
         <div className="footer-actions">
+          <IconButton label="Export transactions" onClick={() => void openExport()}><Download size={13}/></IconButton>
           <IconButton
             label="Refresh bank data"
             disabled={busy}
@@ -1553,6 +1561,8 @@ export default function App() {
           </button>
         </div>
       )}
+      {exportError && <div className="toast" role="alert" onClick={()=>setExportError("")}>{exportError}</div>}
+      {exportData && <Modal title="Export transactions" onClose={()=>setExportData(null)}><ExportDialog data={exportData} month={month} onClose={()=>setExportData(null)}/></Modal>}
       {modal === "connections" && (
         <Connections
           data={data}
