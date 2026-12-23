@@ -2,7 +2,7 @@
 
 A local Mac app for understanding your spending across checking, savings, and credit card accounts. Built with Tauri 2, React, TypeScript, Rust, and SQLCipher.
 
-![Dashboard with fictional transactions](docs/dashboard.png)
+![Dashboard with fictional transactions](docs/dashboard-demo.jpg)
 
 ## Build your own app
 
